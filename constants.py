@@ -12,6 +12,9 @@ LOSSLESS_FORMATS = {"png", "tiff", "bmp"}
 # 程序允许输出的图片格式。auto 会根据输入格式自动决定。
 SUPPORTED_FORMATS = {"auto", "png", "jpg", "jpeg", "webp", "tiff", "bmp"}
 
+# 批量扫描目录时，只处理这些扩展名的图片文件。
+IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".tif", ".tiff", ".bmp"}
+
 # 常用裁剪尺寸预设，格式为: 预设名称 -> (宽度, 高度)。
 DEVICE_PRESETS = {
     "9:16": (1080, 1920),

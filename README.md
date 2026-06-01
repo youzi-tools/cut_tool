@@ -7,6 +7,8 @@
 - 按固定宽高切割长截图。
 - 支持 `9:16`、`iPhone 15` 等常用尺寸预设。
 - 支持自定义宽度、高度。
+- 支持单张图片和批量目录处理。
+- 批量处理时，每张长截图会输出到独立的同名文件夹。
 - 支持相邻切片设置重叠高度。
 - 最后一张不足完整高度时，可以从底部向上补足成完整高度。
 - 默认输出 PNG，避免 JPG 二次压缩导致画质进一步损失。
@@ -59,8 +61,12 @@ pip install -r requirements.txt
 
 ```python
 data: dict[str, object] = {
-    "input_path": "data/input/测试图片.jpg",
+    "auto_scan_input": True,
+    "batch": True,
+    "input_path": "data/input",
+    "recursive": False,
     "output_dir": "data/output",
+    "create_name_folder": True,
     "width": 1080,
     "height": 1920,
     "overlap": 200,
@@ -75,8 +81,13 @@ data: dict[str, object] = {
 
 | 字段 | 说明 |
 | --- | --- |
-| `input_path` | 输入长截图路径。相对路径会从项目根目录开始解析。 |
+| `auto_scan_input` | 是否自动扫描 `input_path` 目录下的图片并批量处理。 |
+| `batch` | 旧配置兼容项。未设置 `auto_scan_input` 时，`batch=True` 也会触发目录扫描。 |
+| `input_path` | 输入路径。单张时填写图片路径，批量时填写图片目录。 |
+| `input_paths` | 可选，指定多个图片路径。填写后优先于 `input_path`。 |
+| `recursive` | 批量扫描目录时是否递归扫描子目录。 |
 | `output_dir` | 输出目录。不存在时程序会自动创建。 |
+| `create_name_folder` | 是否为每张原图创建同名输出文件夹。 |
 | `preset` | 尺寸预设，例如 `"9:16"`、`"iphone15"`。 |
 | `width` | 自定义切片宽度，单位像素。 |
 | `height` | 自定义切片高度，单位像素。 |
@@ -85,6 +96,87 @@ data: dict[str, object] = {
 | `prefix` | 输出文件名前缀。`None` 表示使用原图文件名。 |
 | `keep_tail` | `True` 时最后不足完整高度的切片会向上补足。 |
 | `clear_old_tiles` | `True` 时输出前清理当前前缀的旧切片。 |
+
+## 批量处理
+
+如果要批量处理 `data/input/` 目录下的所有图片，可以这样配置：
+
+```python
+data = {
+    "auto_scan_input": True,
+    "batch": True,
+    "input_path": "data/input",
+    "recursive": False,
+    "output_dir": "data/output",
+    "create_name_folder": True,
+    "width": 1080,
+    "height": 1920,
+    "overlap": 0,
+    "output_format": "auto",
+    "prefix": None,
+    "keep_tail": True,
+    "clear_old_tiles": True,
+}
+```
+
+输出目录会按原图文件名分类：
+
+```text
+data/output/
+├── 长截图1/
+│   ├── 长截图1_r001_c001.png
+│   └── 长截图1_r002_c001.png
+└── 长截图2/
+    ├── 长截图2_r001_c001.png
+    └── 长截图2_r002_c001.png
+```
+
+如果只想指定几张图片处理，可以使用 `input_paths`：
+
+```python
+data = {
+    "input_paths": [
+        "data/input/长截图1.jpg",
+        "data/input/长截图2.jpg",
+    ],
+    "output_dir": "data/output",
+    "create_name_folder": True,
+    "width": 1080,
+    "height": 1920,
+    "overlap": 0,
+    "output_format": "auto",
+    "prefix": None,
+    "keep_tail": True,
+    "clear_old_tiles": True,
+}
+```
+
+## 单张处理
+
+如果只处理一张图片，可以这样配置：
+
+```python
+data = {
+    "auto_scan_input": False,
+    "batch": False,
+    "input_path": "data/input/测试图片.jpg",
+    "output_dir": "data/output",
+    "create_name_folder": True,
+    "width": 1080,
+    "height": 1920,
+    "overlap": 0,
+    "output_format": "auto",
+    "prefix": None,
+    "keep_tail": True,
+    "clear_old_tiles": True,
+}
+```
+
+此时输出会进入：
+
+```text
+data/output/测试图片/
+```
 
 ## 尺寸预设
 
@@ -105,8 +197,11 @@ DEVICE_PRESETS = {
 
 ```python
 data = {
+    "auto_scan_input": False,
+    "batch": False,
     "input_path": "data/input/测试图片.jpg",
     "output_dir": "data/output",
+    "create_name_folder": True,
     "preset": "9:16",
     "overlap": 0,
     "output_format": "auto",
